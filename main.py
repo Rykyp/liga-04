@@ -28,7 +28,7 @@ OBJETIVO_PUNTOS: Final[int] = 24
 
 # CONSTANTES DEL PROGRAMA
 VERSION: Final[str] = "1.0.0"
-AUTOR_A: Final[str] = "nombre.companero"
+AUTOR_A: Final[str] = "Pablo Mo-Ga"
 AUTOR_B: Final[str] = "Rykyp"
 OPCION_MIN: Final[int] = 1
 OPCION_MAX: Final[int] = 6
@@ -36,6 +36,11 @@ TEMP_MIN: Final[int] = 1
 TEMP_MAX: Final[int] = 500
 SIM_MIN: Final[int] = 1
 SIM_MAX: Final[int] = 20
+
+
+def registrar(historial: list[str], entrada: str) -> None:
+    """Añade una entrada al final de la lista historial."""
+    historial.append(entrada)
 
 
 def mostrar_menu() -> None:
@@ -47,6 +52,36 @@ def mostrar_menu() -> None:
     print("4. Simular las próximas jornadas")
     print("5. Historial de la sesión")
     print("6. Salir")
+
+
+def opcion_1(resultados: list[str], historial: list[str]) -> None:
+    """Muestra el resumen estadístico de la temporada."""
+    jornadas: int = len(resultados)
+    victorias: int = contar(resultados, VICTORIA)
+    empates: int = contar(resultados, EMPATE)
+    derrotas: int = contar(resultados, DERROTA)
+    puntos: int = puntos_iterativa(resultados)
+
+    print(f"Jornadas jugadas: {jornadas}")
+    print(f"Victorias: {victorias} ({porcentaje(victorias, jornadas)}%)")
+    print(f"Empates: {empates} ({porcentaje(empates, jornadas)}%)")
+    print(f"Derrotas: {derrotas} ({porcentaje(derrotas, jornadas)}%)")
+    print(f"Puntos de liga: {puntos}")
+    registrar(historial, f"Resumen: {puntos} puntos")
+
+
+def opcion_2(resultados: list[str], historial: list[str]) -> None:
+    """Muestra el desglose jornada a jornada y la mejor racha."""
+    acumulado: int = 0
+    print("Jornada | Marcador | Resultado | Puntos")
+    for i in range(len(resultados)):
+        res: str = resultados[i]
+        acumulado += puntos_partida(res)
+        print(f"{i + 1:<7} | {GOLES_FAVOR[i]}-{GOLES_CONTRA[i]:<6} | {res:<9} | {acumulado}")
+
+    racha: int = racha_victorias(resultados)
+    print(f"Racha más larga de victorias seguidas: {racha}")
+    registrar(historial, f"Jornada a jornada: racha de {racha}")
 
 
 def opcion_3(resultados: list[str], historial: list[str]) -> None:
@@ -87,6 +122,15 @@ def opcion_4(resultados: list[str], historial: list[str]) -> None:
     print(f"La temporada real sigue con {len(resultados)} jornadas")
 
     registrar(historial, f"Simulación de {simular} victorias: {puntos_sim}")
+
+
+def opcion_5(historial: list[str]) -> None:
+    """Muestra las acciones registradas durante la sesión actual."""
+    if not historial:
+        print("Todavía no hay acciones en el historial.")
+        return
+    for i, linea in enumerate(historial, start=1):
+        print(f"{i}. {linea}")
 
 
 def main() -> None:
